@@ -29,7 +29,7 @@ same thing: they should start on a new line because they start a new
 statement, they print their corresponding reserved word, and end the
 line since they end that statement.
 
-In _uncompyle6_, we often have a tree node which should handle descend
+In _uncompyle6_, we often have a tree node which should descend
 _n_-1 of its children in order and separate the string fragment
 results from each with a comma and a space. The last node is usually
 an operation that is performed on prior instructions, and so that is
