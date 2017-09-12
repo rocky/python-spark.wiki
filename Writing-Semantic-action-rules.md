@@ -1,4 +1,4 @@
-In SPARK, parsing builds an Abstract Syntax Tree. In semantic analysis
+The Earley Algorithm parser builds an Abstract Syntax Tree as it parses. Then in semantic analysis
 this tree is traversed to accomplish whatever action is needed. For
 example in [uncompyle6](https://pypi.python.org/pypi/uncompyle6/) the
 action is to reproduce Python source code from a parse of (modified)
