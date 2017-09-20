@@ -67,4 +67,4 @@ siblings when I need be able to give a deparse by program offset. That
 kind of operation however is not needed when deparsing the entire
 program, so no offset information needs to be stored.
 
-The method `engine` in the semantic rules is where we define such table-driven rules.
+The method `template_engine` in the semantic rules is where we define such table-driven rules.
