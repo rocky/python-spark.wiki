@@ -68,3 +68,5 @@ kind of operation however is not needed when deparsing the entire
 program, so no offset information needs to be stored.
 
 The method `template_engine` in the semantic rules is where we define such table-driven rules.
+
+See also [Table-driven Semantic Actions](https://github.com/rocky/python-uncompyle6/wiki/Table-driven-semantic-actions) from the uncompyle6 documentation for a more description full-blown system of table-directed semantic actions. 
