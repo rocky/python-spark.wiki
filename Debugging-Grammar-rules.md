@@ -191,14 +191,14 @@ _kwarg_, its `LOAD_CONST` token argument has to be a string.
 
 Here I'm going to debug a real problem I encountered in working on an
 Emacs Lisp decompiler. I'm not going to explain Emacs Lisp, or
-describe either the LAP bytecode from that, or my deparing
+describe either the LAP bytecode from that, or my deparsing
 grammar. I'm just going to walk trough the debugging! From that you
 may infer a little about the languages.
 
 First my Lisp code:
 
 ```lisp
-(defun if2(e &optional f)
+(defun if2(e)
   (if (<= e 4)
       (setq e 10))
   (if (null f)
@@ -207,7 +207,7 @@ First my Lisp code:
 
 
 Now with the LAP code after it is been processed for parsing
-(`COME_FROM` and `LABEL` instructions have been added):
+(`COME_FROM` and `LABEL` instructions have been added while the function header is omitted):
 
 ```
     0 VARREF     e
