@@ -65,7 +65,7 @@ When this python code is run:
         lhs, rhs, tokens, right_recursive = parser.checkSets()
 ```
 
-then the variable `lhs` will be `set(['factor'])`. because `factor isn't on the right-hand side of any rule. If we wrote this as:
+then the variable `lhs` will be `set(['factor'])`. because `factor` isn't on the right-hand side of any rule. If we wrote this as:
 
 ```python
 class UnusedLHS(GenericParser):
@@ -74,7 +74,7 @@ class UnusedLHS(GenericParser):
 
     def p_unused_lhs(self, args):
         """
-		calc   ::= expr
+        calc   ::= expr
         expr   ::= expr ADD term
         expr   ::= term
         factor ::= term
@@ -82,11 +82,11 @@ class UnusedLHS(GenericParser):
         """
 ```
 
-We would have the same `lhs` value. Even though `calc` doesn't appear on the right-hand side of a rule, that is okay because it is the start symbol
+We would have the same `lhs` value. Even though `calc` doesn't appear on the right-hand side of a rule, that is okay because it is the start symbol.
 
 ## Unexpanded Nonterminal
 
-Consider this grammar
+Consider this grammar:
 
 ```python
 class UnexpandedNonterminal(GenericParser):
@@ -147,7 +147,7 @@ def foo(a: int):
 
 A fragment of the bytecode in some versions of Python 3, e.g 3.4, looks like this:
 
-```
+```python
 LOAD_NAME                'int'
 LOAD_CONST               ('a',)
 LOAD_CONST               <code object foo>'
@@ -181,9 +181,9 @@ kwarg ::= LOAD_CONST expr
 ```
 
 The way the Python decompiler distinguishes these cases is to have
-reduction rules for both *annotate_arg* and _kwarg_. For annotate arg
-token attribute has to be a tuple for the rule to reduce. For a
-keyword argument the token attribute has to be a string.
+reduction rules for both *annotate_arg* and _kwarg_. For *annotate_arg*
+its token attribute has to be a tuple for the rule to reduce. For a
+_kwarg, it token argument has to be a string.
 
 # Tracing rules
 
