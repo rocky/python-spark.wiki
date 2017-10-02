@@ -188,3 +188,116 @@ _kwarg_, its `LOAD_CONST` token argument has to be a string.
 # Tracing rules
 
 [to be completed]
+
+Here I'm going to debug a real problem I encountered in working on an
+Emacs Lisp decompiler. I'm not going to explain Emacs Lisp, or
+describe either the LAP bytecode from that, or my deparing
+grammar. I'm just going to walk trough the debugging! From that you
+may infer a little about the languages.
+
+First my Lisp code:
+
+```lisp
+(defun if2(e &optional f)
+  (if (<= e 4)
+      (setq e 10))
+  (if (null f)
+      (setq f 3)))
+```
+
+
+Now with the LAP code after it is been processed for parsing
+(`COME_FROM` and `LABEL` instructions have been added):
+
+```
+    0 VARREF     e
+    1 CONSTANT   4
+    2 LEQ
+    3 GOTO-IF-NIL 1
+    6 CONSTANT   10
+    7 VARSET     e
+    8 COME_FROM  3
+    8 LABEL      :1
+  8:1 VARREF     f
+    9 NOT
+   10 GOTO-IF-NIL-ELSE-POP 2
+   13 CONSTANT   3
+   14 DUP
+   15 VARSET     f
+   16 COME_FROM  10
+   16 LABEL      :2
+ 16:2 RETURN
+```
+
+Now we'll go into the trace:
+
+```
+name_expr ::= VARREF (1)
+expr ::= name_expr (1)
+expr_stmt ::= expr \e_opt_discard (1)
+exprs ::= expr_stmt (1)
+body ::= exprs (1)
+fn_body ::= body \e_opt_return (1)
+START ::= |- fn_body (1)
+...
+```
+
+
+On each line is a grammar reduction rule. The number in parenthesis is
+where the last token we have read is. In the above, All of those
+reduction come from reading just the first instruction `VARREF`. The
+fact that we have reduced all the way to `START` means that one
+instruction corresponds to a full valid Emacs Lisp function:
+
+```lisp
+(defun foo (e) e )
+;;             ^  that single VARREF instruction
+```
+
+So by tracking portions that reduce to `START` and keep track of the
+instruction number, you might be able undertand how far we have parsed and what that means.
+
+I had a bug where when I got the last token, I had seen a reduction of
+that reduction to `fn_body` but not `START`. I had thought something
+must be wrong in the algorithm. No, what is going on is that there
+must have been additional nonterminal _before_ `fn_body` that hadn't been consumed.
+
+Now continuing...
+
+```
+name_expr ::= CONSTANT (2)
+expr ::= name_expr (2)
+expr_stmt ::= expr \e_opt_discard (2)
+expr_stmt ::= expr \e_opt_discard (2)
+exprs ::= expr_stmt (2)
+exprs ::= exprs expr_stmt (2)
+body ::= exprs (2)
+body ::= exprs (2)
+fn_body ::= body \e_opt_return (2)
+START ::= |- fn_body (2)
+...
+```
+
+Ok. So now with just two instructions we have a complete Emacs lisp function. It is now
+
+```lisp
+(defun foo (e) e 2)
+;;             ^ ^  a VARREF plus a CONSTANT instruction
+```
+
+We're really zipping along! Note that we see `\e_opt_return` There is a grammar rule for `opt_return` that
+looks like this:
+
+```
+opt_return ::= RETURN?
+```
+
+which is a shorthand for
+
+```
+opt_return ::= RETURN
+opt_return ::=
+
+```
+
+The `e_` in the reduction simply means that we took the empty second or empty grammar reduction rule.
