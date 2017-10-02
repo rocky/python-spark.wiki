@@ -183,7 +183,7 @@ kwarg ::= LOAD_CONST expr
 The way the Python decompiler distinguishes these cases is to have
 reduction rules for both *annotate_arg* and _kwarg_. For *annotate_arg*
 its token attribute has to be a tuple for the rule to reduce. For a
-_kwarg, it token argument has to be a string.
+_kwarg_, its token argument has to be a string.
 
 # Tracing rules
 
