@@ -1,15 +1,20 @@
-The Earley Algorithm parser builds an Abstract Syntax Tree as it parses. Then in semantic analysis
-this tree is traversed to accomplish whatever action is needed. For
-example in [uncompyle6](https://pypi.python.org/pypi/uncompyle6/) the
-action is to reproduce Python source code from a parse of (modified)
-CPython bytecode instructions. In our examples
+The Earley Algorithm parser builds an Abstract Syntax Tree either after
+it fully parses the grammar or when directed by custom reduction check
+rules that may be specified. This is done in instance method
+`reduce_ast()`.
+
+Later in semantic analysis this tree is traversed to accomplish
+whatever action is needed. For example in
+[uncompyle6](https://pypi.python.org/pypi/uncompyle6/) the action is
+to reproduce Python source code from a parse of (modified) CPython
+bytecode instructions. In our examples
 [`expr`](https://github.com/rocky/python-spark/tree/master/example/expr)
 and
 [`expr2`](https://github.com/rocky/python-spark/tree/master/example/expr),
 the example programs, semantic analysis evaluates arithmetic
 expressions.
 
-The semantic actions class in SPARK is usually derived from the
+The semantic actions class is usually derived from the
 `GenericASTTraversal` class. That class provides methods for pre- and
 post-order tree traversal. Most of the time pre-order traversal is
 used. Since pre-order traversal also allows for hooks to be run after
@@ -23,19 +28,11 @@ example to have a semantic action for nonterminal `stmt`, you would
 define method `n_stmt`.
 
 After a while, you'll probably find many routines which do similar
-sorts of things. For example, in the Python 2 grammar there are
-grammar rules for `continue`, `pass`, and `break` that do about the
-same thing: they should start on a new line because they start a new
-statement, they print their corresponding reserved word, and end the
-line since they end that statement.
+sorts of things, and soon you'll find you want a short notation to
+describe rules and not have to create methods at all.
 
-In _uncompyle6_, we often have a tree node which should descend
-_n_-1 of its children in order and separate the string fragment
-results from each with a comma and a space. The last node is usually
-an operation that is performed on prior instructions, and so that is
-usually handled by the grammar rule itself.
-
-Coming back to the Python 2 grammar, you could write for the `pass` statement rule:
+For example in the Python 2 grammar, you could write for the `pass`
+statement rule:
 
 ```python
 def n_pass(self, n):
@@ -69,4 +66,4 @@ program, so no offset information needs to be stored.
 
 The method `template_engine` in the semantic rules is where we define such table-driven rules.
 
-See also [Table-driven Semantic Actions](https://github.com/rocky/python-uncompyle6/wiki/Table-driven-semantic-actions) from the uncompyle6 documentation for a more description full-blown system of table-directed semantic actions. 
+See also [Table-driven Semantic Actions](https://github.com/rocky/python-uncompyle6/wiki/Table-driven-semantic-actions) from the uncompyle6 documentation for a more description full-blown system of table-directed semantic actions.
