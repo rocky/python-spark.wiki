@@ -180,8 +180,10 @@ And the grammar rule for a keyword argument is:
 kwarg ::= LOAD_CONST expr
 ```
 
-The way the Python decompiler distinguishes these cases is to have reduction rules for both *annotate_arg* and _kwarg_. For annotate arg
-token attribute has to be a tuple for the rule to reduce. For a keyword argument the token attribute has to be a string.
+The way the Python decompiler distinguishes these cases is to have
+reduction rules for both *annotate_arg* and _kwarg_. For annotate arg
+token attribute has to be a tuple for the rule to reduce. For a
+keyword argument the token attribute has to be a string.
 
 # Tracing rules
 
