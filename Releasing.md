@@ -2,16 +2,17 @@
 **Table of Contents**
 
 - [Change version in spark_parser/version.py. Then:](#change-version-in-spark_parserversionpy-then)
-- [Look over how the last release displays on PyPI and change README.rst](#look-over-how-the-last-release-displays-and-change-readmerst)
+- [Look over how the last release displays and change `README.rst`](#look-over-how-the-last-release-displays-and-change-readmerst)
 - [Update ChangeLog:](#update-changelog)
 - [Update NEWS.md from ChangeLog. Then:](#update-newsmd-from-changelog-then)
 - [Make sure pyenv is running and check newer versions](#make-sure-pyenv-is-running-and-check-newer-versions)
-- [Switch to python-2.4, sync that up and build that first since it creates a tarball which we don't want.](#switch-to-python-24-sync-that-up-and-build-that-first-since-it-creates-a-tarball-which-we-dont-want)
-- [Update NEWS from master branch](#update-news-from-master-branch)
-- [Check against all versions](#check-against-all-versions)
+- [Python 3.6 to 3.10](#python-36-to-310)
+- [Python 3.3 to 3.5](#python-33-to-35)
+- [Python 3.0 to 3.2](#python-30-to-32)
+- [Python 2.4 to 2.7](#python-24-to-27)
 - [Make packages and tag](#make-packages-and-tag)
-- [Upload single package and look at Rst Formating](#upload-single-package-and-look-at-rst-formating)
-- [Upload rest of versions](#upload-rest-of-versions)
+- [Check package on github](#check-package-on-github)
+- [Upload the rest of the wheels or eggs for other Python versions](#upload-the-rest-of-the-wheels-or-eggs-for-other-python-versions)
 - [Push tags:](#push-tags)
 - [Check on a VM](#check-on-a-vm)
 
@@ -20,14 +21,16 @@
 
     $ emacs spark_parser/version.py
     $ source spark_parser/version.py
-    $ echo $VERSION
-    $ git commit -m"Get ready for release $VERSION".
+    $ echo $__version__
+    $ git commit -m"Get ready for release $__version__".
 
 # Look over how the last release displays and change `README.rst`
 
 # Update ChangeLog:
 
     $ make ChangeLog
+    $ patch < ChangeLog-spell-corrected.diff
+	$ codespell ChangeLog
 
 #  Update NEWS.md from ChangeLog. Then:
 
@@ -38,49 +41,77 @@
 
 # Make sure pyenv is running and check newer versions
 
-    $ pyenv local && source admin-tools/check-newer-versions.sh
+    $ ./admin-tools/check-newest-versions.sh
 
-# Switch to python-2.4, sync that up and build that first since it creates a tarball which we don't want.
+# Python 3.6 to 3.10
 
-    $ source admin-tools/setup-python-2.4.sh
-    $ git merge master
+    $ ./admin-tools/merge-for-3.6.sh
+    $ git commit && git commit .
+    $ make check
+    $ ./admin-tools/check-3.6-3.10-versions.sh
+    $ git push origin HEAD
 
-# Update NEWS from master branch
+# Python 3.3 to 3.5
 
-    $ git commit -m"Get ready for release $VERSION" .
+    $ ./admin-tools/merge-for-3.3.sh
+    $ make check
+    $ ./admin-tools/check-3.3-3.5-versions.sh
+    $ git push origin HEAD
 
-# Check against all versions
+# Python 3.0 to 3.2
 
-    $ source admin-tools/check-older-versions.sh
+    $ ./admin-tools/merge-for-3.0.sh
+    $ make check-full
+    $ admin-tools/check-3.0-3.2-versions.sh
+    $ git push origin HEAD
+
+# Python 2.4 to 2.7
+
+    $ ./admin-tools/merge-for-2.4.sh
+    $ make check-full
+    $ . ./admin-tools/check-2.4-2.7-versions.sh
+    $ git push origin HEAD
 
 # Make packages and tag
 
-    $ admin-tools/make-dist-older.sh
-    $ git tag release-python-2.4-$VERSION
+    $ admin-tools/make-dist-2.4-2.7.sh
+    $ git tag release-python-2.4-$__version__
+    $ twine check dist/spark_parser-$__version__*
+    $ . ./admin-tools/make-dist-3.0-3.2.sh
+    $ git tag release-python-3.0-$__version__s
+    $ . ./admin-tools/make-dist-3.3-3.5.sh
+    $ git tag release-python-3.3-$__version__
+    $ . ./admin-tools/make-dist-3.6-3.10.sh
+    $ git tag release-python-3.6-$__version__
+    $ . ./admin-tools/make-dist-newest.sh
+    $ twine check dist/spark_parser*.{whl,egg}
 
-    $ admin-tools/make-dist-newer.sh
+# Check package on github
+
+    $ [[ ! -d /tmp/gittest ]] && mkdir /tmp/gittest; pushd /tmp/gittest
+    $ pyenv local 3.11.7 # not the latest 3.11
+    $ pip install -e git+https://github.com/rocky/python-spark#egg=spark_parser
+    $ spark-parser-coverage --help
+    $ spark-parser-coverage
+    $ pip uninstall spark_parser
+    $ popd
+
 
 Go to https://github.com/rocky/python-spark/releases and copy from NEWS.md
 
-# Upload single package and look at Rst Formatting
-
-	$ twine check dist/xasm-${VERSION}*
-    $ twine upload dist/spark_parser-${VERSION}-py3.3.egg
-
 # Upload the rest of the wheels or eggs for other Python versions
 
-    $ twine upload dist/spark_parser-${VERSION}*
+    $ twine upload dist/spark_parser-${__version__}*.whl
 
 # Push tags:
 
     $ git push --tags
 
-# Check on a VM
 
-    $ cd /virtual/vagrant/virtual/vagrant/ubuntu-zesty
-    $ vagrant up
-    $ vagrant ssh
-    $ pyenv local 3.5.2
-    $ pip install --upgrade spark_parser
-    $ exit
-    $ vagrant halt
+# Move dist files to uploaded
+
+    $ mv -v dist/spark_parser-${__version__}* dist/uploaded
+
+# Bump version to dev
+
+In `spark_parser/version.py`, bump number and add `.dev0`.
