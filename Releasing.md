@@ -101,6 +101,9 @@ Go to https://github.com/rocky/python-spark/releases and copy from NEWS.md
 
 # Upload the rest of the wheels or eggs for other Python versions
 
+Note: we need to make sure we upload the master source last so that the front page displays properly.
+
+
     $ twine upload dist/spark_parser-${__version__}*.whl
 
 # Push tags:
