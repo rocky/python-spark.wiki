@@ -23,6 +23,7 @@
     $ source spark_parser/version.py
     $ echo $__version__
     $ git commit -m"Get ready for release $__version__".
+	$ export PYMODULE_NAME=spark_parser
 
 # Look over how the last release displays and change `README.rst`
 
@@ -32,7 +33,7 @@
     $ patch < ChangeLog-spell-corrected.diff
 	$ codespell ChangeLog
 
-#  Update NEWS.md from ChangeLog. Then:
+#  Update `NEWS.md` from `ChangeLog`. Then:
 
     $ emacs NEWS.md
     $ make check
@@ -90,10 +91,10 @@
 
     $ [[ ! -d /tmp/gittest ]] && mkdir /tmp/gittest; pushd /tmp/gittest
     $ pyenv local 3.11.7 # not the latest 3.11
-    $ pip install -e git+https://github.com/rocky/python-spark#egg=spark_parser
+    $ pip install -e git+https://github.com/rocky/python-spark#egg=${PYMODULE_NAME}
     $ spark-parser-coverage --help
     $ spark-parser-coverage
-    $ pip uninstall spark_parser
+    $ pip uninstall ${PYMODULE_NAME}
     $ popd
 
 
@@ -104,7 +105,7 @@ Go to https://github.com/rocky/python-spark/releases and copy from NEWS.md
 Note: we need to make sure we upload the master source last so that the front page displays properly.
 
 
-    $ twine upload dist/spark_parser-${__version__}*.whl
+	$ twine upload dist/${PYMODULE_NAME}-${__version__}*
 
 # Push tags:
 
